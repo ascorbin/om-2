@@ -1,6 +1,6 @@
 {
   "author": "Owi Mahn",
-  "what": "A groovebox for house, acid and trance with eight hand-drawn monsters that move with the music. Drums, bass, chords, leads, voices and 32 FM sounds, a pianoroll with probability, eight tracks and eight tapes. Early test version.",
+  "what": "A groovebox for house, acid and trance with eight hand-drawn monsters that move with the music. Drums, bass, chords, leads, voices and 32 FM sounds, a pianoroll with probability, eight tracks and eight tapes.",
   "kinds": [
     "groove"
   ],
@@ -11,5 +11,6 @@
   "sounds": "licensed: M-VAVE fm1_open factory voices, Apache-2.0",
   "devices": [
     "m-vave-fm-1"
-  ]
+  ],
+  "verify": "hub-9d158858"
 }
