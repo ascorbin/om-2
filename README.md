@@ -26,7 +26,7 @@ the FM-1 as it plays, without samples.
 | VIRUS | pads and sequences in the manner of virtual analogue synths |
 | ORIG | 32 six-operator FM sounds |
 
-The controls are in [README.de.md](README.de.md) (German).
+The manual is on [the install page](https://owimahn.de/om-2/#om2-en); [README.de.md](README.de.md) is in German.
 
 ## Build
 

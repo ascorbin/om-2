@@ -24,17 +24,17 @@
 #om2 button.plain{background:none;color:inherit;border:1px solid currentColor}
 #om2 :focus-visible{outline:3px solid #1f6fd1;outline-offset:2px}
 #om2 progress{display:block;width:100%;height:10px;margin:18px 0 10px;accent-color:var(--y)}
-#om2 #om2-status{min-height:1.55em;margin:0}
-#om2 #om2-alert{margin:8px 0 0;font-weight:700;color:#ffb3a3}
-#om2 #om2-alert:empty,#om2 #om2-log:empty{display:none}
-#om2 #om2-log{font:12px/1.4 Menlo,Consolas,monospace;white-space:pre-wrap;max-height:11em;overflow:auto;background:none;border:1px solid #555;color:#cfcfcf;border-radius:6px;padding:8px;margin:14px 0 0}
+#om2 #om2-status,#om2 .om2-status{min-height:1.55em;margin:0}
+#om2 #om2-alert,#om2 .om2-alert{margin:8px 0 0;font-weight:700;color:#ffb3a3}
+#om2 #om2-alert:empty,#om2 #om2-log:empty,#om2 .om2-alert:empty,#om2 .om2-log:empty{display:none}
+#om2 #om2-log,#om2 .om2-log{font:12px/1.4 Menlo,Consolas,monospace;white-space:pre-wrap;max-height:11em;overflow:auto;background:none;border:1px solid #555;color:#cfcfcf;border-radius:6px;padding:8px;margin:14px 0 0}
 #om2 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 #om2 .om2-port{display:flex;gap:12px;align-items:center;margin:0 0 8px}
 #om2 [hidden]{display:none!important}
 #om2 .om2-inst{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:26px 20px;margin:20px 0 0;padding:0;list-style:none;max-width:none}
 #om2 .om2-inst li{list-style:none;margin:0;font-size:14px;line-height:1.45}
-#om2 .om2-pic{display:block;width:100%;aspect-ratio:1;border-radius:10px;background-color:#000;background-size:400% 200%;margin:0 0 8px}
-#om2 .om2-seite{background-size:400% 100%}
+#om2 .om2-pic{display:block;width:100%;aspect-ratio:1;border-radius:10px;background-color:#000;background-image:url({{MONSTERS}});background-size:400% 200%;margin:0 0 8px}
+#om2 .om2-seite{background-image:url({{PAGES1}});background-size:400% 100%}
 #om2 .om2-seite2{background-image:url({{PAGES2}});background-size:400% 200%}
 #om2 .om2-inst b{display:block;font-size:17px}
 #om2 .om2-inst span.k{display:block;color:var(--d)}
@@ -55,12 +55,13 @@
 #om2 li::before{content:none}
 #om2 a{border:0;background:none;font-weight:inherit}
 #om2 input[type=file]{border:0;background:none;padding:0;width:auto}
+#om2 #om2-en{margin:90px 0 0;padding:1px 0 0;border-top:6px solid var(--y)}
 #om2 .om2-top{max-width:min(350px,100%)}
 </style>
 <div id="om2" lang="de" data-fw="{{FW}}">
 <div class="om2-top">
 <p class="lead">OM-2 ist eine eigene Firmware für den Synthesizer M-VAVE FM-1: acht handgezeichnete Monster mit 88 Klängen für House, Acid und Trance, ein Pianoroll und acht Tapes. Alles daran ist neu, auch die Klänge. Hier lässt sie sich direkt aus dem Browser installieren.</p>
-<ul class="om2-nav"><li><a href="#om2-inst">Installieren</a></li><li><a href="#om2-anl">Anleitung</a></li><li><a href="#om2-taste">Alle Tasten</a></li><li><a href="#om2-zur">Zurück zum Original</a></li><li><a href="#om2-dl">Downloads und Lizenzen</a></li></ul>
+<ul class="om2-nav"><li><a href="#om2-en" lang="en"><strong>English</strong></a></li><li><a href="#om2-inst">Installieren</a></li><li><a href="#om2-anl">Anleitung</a></li><li><a href="#om2-taste">Alle Tasten</a></li><li><a href="#om2-zur">Zurück zum Original</a></li><li><a href="#om2-dl">Downloads und Lizenzen</a></li></ul>
 <video controls playsinline preload="metadata" poster="{{POSTER}}" src="{{VIDEO}}" aria-label="Video vom Bildschirm des OM-2 mit Ton: Startbild mit Gewitter, dann drei Demotapes mit den Monstern"></video>
 </div>
 
@@ -172,7 +173,7 @@
 <li><a href="{{SRC}}">Quellcode OM-2 v0.072</a> (ZIP, 0,5 MB)</li>
 </ul>
 <p>Der Quellcode liegt auch auf <a href="https://github.com/ascorbin/om-2" target="_blank" rel="noopener">GitHub</a>.</p>
-<p class="small">OM-2 von Owi Mahn (MIT). Klang, Zeichnung und Bedienung sind neu geschrieben, die Monster sind nach Zeichnungen von Owi Mahn. Darunter arbeiten <a href="https://github.com/charlesvestal/fm1-base" target="_blank" rel="noopener">fm1-base</a> von Charles Vestal und <a href="https://github.com/hugelton/felucca-bsp" target="_blank" rel="noopener">felucca-bsp</a> von Leo Kuroshita, Hügelton Instruments (beide MPL-2.0). Die Startwerte des Bildschirms stammen aus <a href="https://github.com/jakehandy/h1" target="_blank" rel="noopener">h1</a> von Jake Handy (MIT). Die 32 Klänge von ORIG kommen überwiegend aus M-VAVEs <a href="https://github.com/m-vave/fm1_open" target="_blank" rel="noopener">fm1_open</a>, Hüllkurven und Algorithmen folgen msfa und Dexed (Apache-2.0). Der Installer auf dieser Seite ist eine deutsche Fassung des Installers aus fm1-base (MPL-2.0); sein Quelltext liegt im Quellcode. M-VAVE und FM-1 sind Marken ihrer Inhaber.</p>
+<p class="small">OM-2 von Owi Mahn (MIT). Klang, Zeichnung und Bedienung sind neu geschrieben, die Monster sind nach Zeichnungen von Owi Mahn. Darunter arbeiten <a href="https://github.com/charlesvestal/fm1-base" target="_blank" rel="noopener">fm1-base</a> von Charles Vestal und <a href="https://github.com/hugelton/felucca-bsp" target="_blank" rel="noopener">felucca-bsp</a> von Leo Kuroshita, Hügelton Instruments (beide MPL-2.0). Die Startwerte des Bildschirms stammen aus <a href="https://github.com/jakehandy/h1" target="_blank" rel="noopener">h1</a> von Jake Handy (MIT). Die 32 Klänge von ORIG kommen überwiegend aus M-VAVEs <a href="https://github.com/m-vave/fm1_open" target="_blank" rel="noopener">fm1_open</a>, Hüllkurven und Algorithmen folgen msfa und Dexed (Apache-2.0). Der Installer auf dieser Seite ist eine deutsche Fassung des Installers aus fm1-base (MPL-2.0); sein Quelltext liegt auf <a href="https://github.com/ascorbin/om-2/tree/main/web" target="_blank" rel="noopener">GitHub</a>. M-VAVE und FM-1 sind Marken ihrer Inhaber.</p>
 
 <dialog id="om2-confirm" aria-labelledby="om2-confirmh"><form method="dialog">
 <h3 id="om2-confirmh">Vor dem Installieren</h3>
@@ -181,4 +182,5 @@
 <p>Während des Schreibens zeigt der FM-1 UPDATING oder bleibt dunkel. Zieh das Kabel nicht ab und schalte ihn nicht aus, bis hier „Fertig“ steht.</p>
 <div class="row"><button type="submit" class="plain" value="cancel">Abbrechen</button><button type="submit" id="om2-confirmgo" value="go" disabled>Installieren</button></div>
 </form></dialog>
+{{EN}}
 </div>

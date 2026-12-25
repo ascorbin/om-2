@@ -1,11 +1,10 @@
 // SPDX-License-Identifier: MPL-2.0
 // Copyright (C) 2026 Charles Vestal
 // Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments
-// OM-2's installer: OM-2's, made from fm1-base's web/installer.html (commit 548a2b0), in German, the package read from a ZIP, without
+// OM-2's installer, made from fm1-base's web/installer.html (commit 548a2b0), once in German and once in English, the package read from a ZIP, without
 // m-bootloader, resources and the crash report. build.py puts fm1ports.js, fm1pkg.js and fm1ota.js in front of it.
-const $ = (id) => document.getElementById("om2-" + id);
 const PRODUCT = "FM-1_151400", VERSION = "0.072", SHA = "{{SHA}}";
-const T = {
+const DE = {
   nomidi: "Dieser Browser kann nicht installieren. Öffne die Seite am Computer in Chrome oder Edge.",
   loadfail: "Die Firmware ließ sich nicht laden. Lade die Seite neu. ",
   badpkg: "Die geladene Firmware ist beschädigt. Lade die Seite neu.",
@@ -28,9 +27,40 @@ const T = {
   stockbad: "Das ist nicht M-VAVEs Firmware für den FM-1. Nimm die Datei aus dem Link oben.",
   stockdamaged: "Die Datei ist beschädigt. Lade sie noch einmal herunter.",
   stockmodified: "Die Datei ist nicht die von M-VAVE, ihre Prüfsumme stimmt nicht. Lade sie über den Link oben noch einmal herunter.",
+  loading: "Firmware wird geladen …", ready: "Bereit.", again: "Versuchen", none: "Es sind keine weiteren MIDI-Geräte angeschlossen.", asking: "Frage nach …",
+  noanswer: (n) => `${n} antwortet nicht als FM-1.`, found: (n) => `FM-1 gefunden auf ${n}. Drück den Knopf noch einmal.`,
+};
+const EN = {
+  nomidi: "This browser cannot install. Open the page on a computer in Chrome or Edge.",
+  loadfail: "The firmware could not be loaded. Reload the page. ",
+  badpkg: "The firmware that was loaded is damaged. Reload the page.",
+  start: "Here we go", verify: "Checking", loader: "Changing to the update mode", write: "Writing", reboot: "Restarting",
+  done: "Done. OM-2 is running on your FM-1.",
+  stockdone: "Done. The FM-1 is back on its original firmware.",
+  stopped: "Stopped. Plug the USB cable in again and press the button once more.",
+  error: "Error: ",
+  denied: "The browser may not use MIDI. Allow MIDI in the site settings (the icon left in the address bar) and press the button once more.",
+  notfound: "No FM-1 found. Check that the cable carries data, close other programs and browser tabs that use MIDI, and press the button once more.",
+  model: "The device that is connected is not an FM-1.",
+  lost: "The USB connection broke off. Plug the cable in again and press the button once more.",
+  noloader: "The FM-1 does not answer in its update mode. Plug the cable in again and press the button once more. It waits until then.",
+  noreturn: "The FM-1 did not answer after writing. Switch it off and on again.",
+  mismatch: "Written, but the FM-1 reports another version: ",
+  open: "The FM-1 runs M-VAVE's Open firmware. Install the original firmware first (further down), then OM-2. The FM-1 reports: ",
+  foreign: "The FM-1 waits in the original firmware's update mode. Nothing was written. Finish that update with M-VAVE's updater first, or install the original firmware (further down). The FM-1 reports: ",
+  stockok: "This is M-VAVE's firmware, its checksum is right. You can install it now.",
+  stockunknown: "This is M-VAVE's firmware in a version whose checksum this page does not know. The FM-1 checks it itself before writing.",
+  stockbad: "This is not M-VAVE's firmware for the FM-1. Take the file from the link above.",
+  stockdamaged: "The file is damaged. Download it again.",
+  stockmodified: "The file is not M-VAVE's, its checksum is wrong. Download it again from the link above.",
+  loading: "Loading the firmware …", ready: "Ready.", again: "Try", none: "No other MIDI devices are connected.", asking: "Asking …",
+  noanswer: (n) => `${n} does not answer as an FM-1.`, found: (n) => `FM-1 found on ${n}. Press the button once more.`,
 };
 const FAILS = new Set(["nomidi", "loadfail", "badpkg", "stopped", "error", "denied", "notfound", "model", "lost", "noloader",
                        "noreturn", "mismatch", "open", "foreign"]);
+let writing = false;                             /* one of the two at a time */
+function installer(prefix, T) {
+const $ = (id) => document.getElementById(prefix + id);
 let lastKey = null, lastPct = null, saidAt = 0;
 function sayK(k, arg = "") {
   lastKey = k; lastPct = null;
@@ -62,13 +92,13 @@ async function unzip(b) {
   return new Uint8Array(await new Response(s).arrayBuffer());
 }
 
-let image = null, stock = null, writing = false;
+let image = null, stock = null;
 $("bakok").addEventListener("change", () => { $("confirmgo").disabled = !$("bakok").checked; });
 window.addEventListener("beforeunload", (e) => { if (writing) { e.preventDefault(); e.returnValue = "x"; } });
 
 (async () => {
   if (!navigator.requestMIDIAccess) { sayK("nomidi"); return; }
-  $("status").textContent = "Firmware wird geladen …";
+  $("status").textContent = T.loading;
   try {
     const r = await fetch(document.getElementById("om2").dataset.fw);
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
@@ -77,7 +107,7 @@ window.addEventListener("beforeunload", (e) => { if (writing) { e.preventDefault
     const img = logicalImage(pkg);
     try { checkUfw(img); } catch (_) { sayK("badpkg"); return; }
     image = img;
-    $("status").textContent = "Bereit.";
+    $("status").textContent = T.ready;
     $("go").disabled = false;
   } catch (e) { sayK("loadfail", `(${e.message})`); }
 })();
@@ -121,27 +151,27 @@ function showPorts(midi) {
   const names = up.ports().filter((n) => !up.askable(n));
   $("portlist").replaceChildren(...names.map((n) => {
     const b = document.createElement("button"), d = document.createElement("div"), s = document.createElement("span");
-    b.type = "button"; b.className = "plain"; b.textContent = "Versuchen";
-    b.setAttribute("aria-label", `Versuchen: ${n}`);
+    b.type = "button"; b.className = "plain"; b.textContent = T.again;
+    b.setAttribute("aria-label", `${T.again}: ${n}`);
     b.addEventListener("click", () => tryPort(midi, n, b));
     d.className = "om2-port"; s.textContent = n;
     d.append(s, b);
     return d;
   }));
-  if (!names.length) $("portlist").textContent = "Es sind keine weiteren MIDI-Geräte angeschlossen.";
+  if (!names.length) $("portlist").textContent = T.none;
   $("portpick").hidden = false;
 }
 async function tryPort(midi, name, button) {
   if (writing) return;
   button.disabled = true;
-  $("pickstatus").textContent = "Frage nach …";
+  $("pickstatus").textContent = T.asking;
   let id = null;
   try { id = await updater(midi).probe(name); } catch (_) { /* no answer */ }
   button.disabled = false;
-  if (!id) { $("pickstatus").textContent = `${name} antwortet nicht als FM-1.`; return; }
+  if (!id) { $("pickstatus").textContent = T.noanswer(name); return; }
   remember([name]);
   showPorts(midi);
-  $("pickstatus").textContent = `FM-1 gefunden auf ${name}. Drück den Knopf noch einmal.`;
+  $("pickstatus").textContent = T.found(name);
 }
 
 function confirmed() {
@@ -204,3 +234,6 @@ async function run(img, product, isStock, sha256) {
 }
 $("go").addEventListener("click", () => run(image, PRODUCT, false));
 $("stockgo").addEventListener("click", () => { if (stock) run(stock.image, stock.product, true, stock.sha256); });
+}
+installer("om2-", DE);
+installer("om2e-", EN);
