@@ -13,7 +13,7 @@ the FM-1 as it plays, without samples.
 
 ![The eight monsters: BOOM, TSS, SUB, HAUS, SAW, VOX, VIRUS and ORIG](docs/img/monsters.webp)
 
-![The pages: tapes, pianoroll, global and MIDI](docs/img/pages.webp)
+![The pages: tapes, pianoroll, global, MIDI, tracks, edit, FX, keys, envelope, LFO, arpeggiator and play](docs/img/pages.webp)
 
 | Group | What it plays |
 | --- | --- |
