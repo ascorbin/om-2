@@ -1,0 +1,15 @@
+{
+  "author": "Owi Mahn",
+  "what": "A groovebox for house, acid and trance with eight hand-drawn monsters that move with the music. Drums, bass, chords, leads, voices and 32 FM sounds, a pianoroll with probability, eight tracks and eight tapes. Early test version.",
+  "kinds": [
+    "groove"
+  ],
+  "image": "docs/img/om2.png",
+  "color": "#FF820A",
+  "video": "https://owimahn.de/wp-content/uploads/2026/12/om2-v0-071.mp4",
+  "cheat": "https://owimahn.de/om-2/#om2-taste",
+  "sounds": "licensed: M-VAVE fm1_open factory voices, Apache-2.0",
+  "devices": [
+    "m-vave-fm-1"
+  ]
+}

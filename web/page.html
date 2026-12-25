@@ -1,0 +1,176 @@
+<style>
+#om2{--k:#0a0a0a;--d:#4a4a4a;--y:#ff820a;--r:#a3271b;--l:#d5d5d5;box-sizing:border-box;width:min(760px,calc(100vw - 32px));color:var(--k);font:16px/1.55 "Helvetica Neue",Helvetica,Arial,sans-serif;text-align:left}
+#om2 *{box-sizing:border-box}
+#om2 p,#om2 li,#om2 td,#om2 th,#om2 summary,#om2 label,#om2 dt,#om2 dd{font:inherit;color:inherit;letter-spacing:0}
+#om2 p{margin:0 0 14px;max-width:66ch}
+#om2 h2,#om2 h3{font-family:inherit;color:var(--k);letter-spacing:0;text-transform:none;line-height:1.2;font-weight:700;padding:0;border:0;background:none}
+#om2 h2{font-size:27px;margin:52px 0 14px}
+#om2 h3{font-size:19px;margin:30px 0 8px}
+#om2 ol,#om2 ul{margin:0 0 16px;padding:0 0 0 22px;max-width:66ch}
+#om2 ol{list-style:decimal}#om2 ul{list-style:disc}
+#om2 li{margin:0 0 6px}
+#om2 b,#om2 strong{font-weight:700}
+#om2 a{color:var(--k);text-decoration:underline;text-underline-offset:2px}
+#om2 .lead{font-size:19px;line-height:1.45}
+#om2 .small{font-size:14px;color:var(--d)}
+#om2 video{display:block;width:100%;max-width:360px;height:auto;background:#000;border-radius:14px;margin:22px 0}
+#om2 .om2-nav{display:flex;flex-wrap:wrap;gap:6px 18px;padding:0;margin:0 0 8px;list-style:none;max-width:none}
+#om2 .om2-nav li{margin:0;list-style:none}
+#om2 .om2-box{background:var(--k);color:#fff;border-radius:14px;padding:24px;margin:0 0 18px}
+#om2 .om2-box .small{color:#cfcfcf}
+#om2 .om2-box a{color:var(--y)}
+#om2 button{font:700 16px/1.2 "Helvetica Neue",Helvetica,Arial,sans-serif;text-transform:none;letter-spacing:0;background:var(--y);color:#000;border:0;border-radius:8px;padding:13px 22px;min-height:44px;cursor:pointer;box-shadow:none;text-shadow:none;width:auto;height:auto}
+#om2 button:disabled{opacity:.45;cursor:default}
+#om2 button.plain{background:none;color:inherit;border:1px solid currentColor}
+#om2 :focus-visible{outline:3px solid #1f6fd1;outline-offset:2px}
+#om2 progress{display:block;width:100%;height:10px;margin:18px 0 10px;accent-color:var(--y)}
+#om2 #om2-status{min-height:1.55em;margin:0}
+#om2 #om2-alert{margin:8px 0 0;font-weight:700;color:#ffb3a3}
+#om2 #om2-alert:empty,#om2 #om2-log:empty{display:none}
+#om2 #om2-log{font:12px/1.4 Menlo,Consolas,monospace;white-space:pre-wrap;max-height:11em;overflow:auto;background:none;border:1px solid #555;color:#cfcfcf;border-radius:6px;padding:8px;margin:14px 0 0}
+#om2 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#om2 .om2-port{display:flex;gap:12px;align-items:center;margin:0 0 8px}
+#om2 [hidden]{display:none!important}
+#om2 .om2-inst{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:26px 20px;margin:20px 0 0;padding:0;list-style:none;max-width:none}
+#om2 .om2-inst li{list-style:none;margin:0;font-size:14px;line-height:1.45}
+#om2 .om2-pic{display:block;width:100%;aspect-ratio:1;border-radius:10px;background-color:#000;background-size:400% 200%;margin:0 0 8px}
+#om2 .om2-inst b{display:block;font-size:17px}
+#om2 .om2-inst span.k{display:block;color:var(--d)}
+#om2 table{width:100%;border-collapse:collapse;margin:0 0 18px;border:0;font-size:15px;background:none}
+#om2 th,#om2 td{text-align:left;vertical-align:top;padding:9px 14px 9px 0;border:0;border-bottom:1px solid var(--l);background:none}
+#om2 th{font-weight:700;width:34%}
+#om2 dialog{max-width:460px;width:calc(100vw - 32px);border:0;border-radius:14px;padding:24px;background:#fff;color:var(--k);box-shadow:0 8px 40px rgba(0,0,0,.4)}
+#om2 dialog::backdrop{background:rgba(0,0,0,.55)}
+#om2 dialog h3{margin:0 0 12px}
+#om2 .opt{display:flex;gap:10px;align-items:flex-start}
+#om2 .opt input{margin:4px 0 0;width:20px;height:20px;flex:none}
+#om2 .row{display:flex;flex-wrap:wrap;gap:12px;justify-content:flex-end;margin:20px 0 0}
+#om2 input[type=file]{font:inherit;font-size:14px;max-width:100%;color:inherit;margin:6px 0}
+@media(max-width:480px){#om2 .om2-inst{grid-template-columns:1fr 1fr;gap:20px 12px}#om2 .om2-box{padding:18px}#om2 th{width:40%}}
+#om2 b,#om2 strong{color:inherit}
+#om2 ol,#om2 ul,#om2 li{border:0;background:none;text-indent:0}
+#om2 li{padding:0;list-style-position:outside}
+#om2 li::before{content:none}
+#om2 a{border:0;background:none;font-weight:inherit}
+#om2 input[type=file]{border:0;background:none;padding:0;width:auto}
+#om2 .om2-top{max-width:min(350px,100%)}
+</style>
+<div id="om2" lang="de" data-fw="{{FW}}">
+<div class="om2-top">
+<p class="lead">OM-2 ist eine eigene Firmware für den Synthesizer M-VAVE FM-1: acht handgezeichnete Monster mit 88 Klängen für House, Acid und Trance, ein Pianoroll und acht Tapes. Alles daran ist neu, auch die Klänge. Hier lässt sie sich direkt aus dem Browser installieren.</p>
+<ul class="om2-nav"><li><a href="#om2-inst">Installieren</a></li><li><a href="#om2-anl">Anleitung</a></li><li><a href="#om2-taste">Alle Tasten</a></li><li><a href="#om2-zur">Zurück zum Original</a></li><li><a href="#om2-dl">Downloads und Lizenzen</a></li></ul>
+<video controls playsinline preload="metadata" poster="{{POSTER}}" src="{{VIDEO}}" aria-label="Video vom Bildschirm des OM-2 mit Ton: Startbild mit Gewitter, dann drei Demotapes mit den Monstern"></video>
+</div>
+
+<h2 id="om2-inst">Installieren</h2>
+<p>Du brauchst einen M-VAVE FM-1 (nicht den SMK-37), ein USB-Kabel, das auch Daten überträgt, und einen Computer mit Chrome oder Edge.</p>
+<ol>
+<li><strong>Sichere zuerst deine Arbeit.</strong> Presets, Projekte und Samples der bisherigen Firmware können beim Installieren verloren gehen. Sichere sie vorher mit deren eigener Backup-Funktion.</li>
+<li>Lade den FM-1 auf. Läuft darauf eine Originalfirmware vor V15, bring sie zuerst mit <a href="https://www.m-vave.com/download" target="_blank" rel="noopener">M-VAVEs Updater</a> auf V15 oder neuer.</li>
+<li>Verbinde den eingeschalteten FM-1 direkt mit dem Computer und schließe andere Programme, die MIDI benutzen.</li>
+<li>Drück „OM-2 installieren“ und erlaube dem Browser den Zugriff auf MIDI-Geräte.</li>
+</ol>
+<div class="om2-box">
+<p><strong>OM-2 v0.071</strong>, frühe Testversion</p>
+<p><button type="button" id="om2-go" disabled>OM-2 installieren</button></p>
+<p class="small">Zieh das Kabel nicht ab und schalte den FM-1 nicht aus, bis hier „Fertig“ steht. Das kann einige Minuten dauern.</p>
+<label class="sr" for="om2-bar">Fortschritt</label>
+<progress id="om2-bar" max="100" value="0"></progress>
+<p id="om2-status" role="status">Der Installer braucht JavaScript.</p>
+<p id="om2-alert" role="alert"></p>
+<div id="om2-portpick" hidden>
+<h3 style="color:#fff">Heißt der FM-1 am Computer anders?</h3>
+<p class="small">Manche Computer zeigen ihn unter dem Namen eines anderen Geräts. Steht er in dieser Liste, drück daneben auf „Versuchen“.</p>
+<div id="om2-portlist"></div>
+<p id="om2-pickstatus" role="status"></p>
+</div>
+<pre id="om2-log"></pre>
+</div>
+<p id="om2-count" class="small" hidden></p>
+<p class="small">OM-2 ist eine frühe Testversion und kann Fehler haben. Auf einem echten FM-1 wurde OM-2 bisher nur von der Originalfirmware V15 aus installiert. Den Weg von anderer Firmware und zurück zum Original habe ich mit OM-2 noch nicht getestet. Die Installation geschieht auf eigene Gefahr und ohne Gewähr. OM-2 hat mit M-VAVE nichts zu tun. Wenn du etwas Ausgereifteres suchst, nimm <a href="https://owimahn.de/om-1/">OM-1</a>.</p>
+
+<h3>Wenn etwas hängt</h3>
+<ul>
+<li><strong>Die Installation bricht ab:</strong> Kabel ab- und wieder anstecken, dann noch einmal auf „OM-2 installieren“. Der FM-1 wartet so lange im Update-Modus.</li>
+<li><strong>OM-2 startet nicht:</strong> Nach zwei Fehlstarts erscheint SAFE MODE. Ton gibt es dann keinen, aber USB geht, und du kannst neu installieren.</li>
+<li><strong>Gar nichts geht mehr:</strong> Halte REC beim Einschalten gedrückt und öffne die <a href="https://thefirmwarehub.com/tools/rescue/" target="_blank" rel="noopener">Rettungsseite des Firmware Hub</a> (englisch).</li>
+</ul>
+
+<h2 id="om2-anl">Anleitung</h2>
+<h3>Der erste Ton</h3>
+<ol>
+<li>Einschalten. Nach gut drei Sekunden Gewitter kannst du spielen. Jede Taste überspringt den Vorspann.</li>
+<li>Drück PLAY: Demotape 1 läuft. Halte HOME gedrückt, um zu den acht Tapes zu kommen; auf 1 bis 4 liegen Demos.</li>
+<li>Mit PRESETS wählst du das Monster, mit ALGORITHM einen seiner Klänge.</li>
+<li>KNOB 1 bis 4 formen den Klang. Jeder Klang merkt sich seine eigene Einstellung.</li>
+<li>SELECT stellt das Tempo ein, MASTER die Lautstärke. OCT − und OCT + wechseln die Oktave.</li>
+</ol>
+
+<h3>Die Monster</h3>
+<ul class="om2-inst">{{INST}}</ul>
+
+<h3>Aufnehmen</h3>
+<p>REC schaltet die Aufnahme ein, PLAY startet. Was du spielst, landet auf der Spur des gewählten Monsters. Ein Tape ist 1, 2, 4 oder 8 Takte lang und läuft im Kreis.</p>
+<p><strong>Löschen:</strong> REC 1,6 Sekunden gedrückt halten löscht die Spur des Monsters. Hältst du 3,2 Sekunden und drückst REC noch einmal, ist das ganze Tape leer.</p>
+
+<h3>Pianoroll</h3>
+<p>SEQ öffnet das Pianoroll. KNOB 1 wandert durch die Zeit, KNOB 2 durch die Tonhöhe, KNOB 3 ändert die Länge und KNOB 4 den Anschlag. EDIT setzt oder löscht eine Note, SEL greift sie. Steht der Zeiger auf einer Note, stellt ALGORITHM ein, wie wahrscheinlich sie gespielt wird: von 100 bis 10 Prozent. EDIT gedrückt halten öffnet die Werkzeuge, etwa Kopieren, Verdoppeln und Rückgängig.</p>
+
+<h3>Spuren</h3>
+<p>SEQ gedrückt halten zeigt alle acht Spuren mit Stummschaltung, Solo und Lautstärke.</p>
+
+<h3>Acht Tapes</h3>
+<p>HOME gedrückt halten öffnet die Tapes. Die weißen Tasten 1 bis 8 wechseln, beim Spielen zum nächsten Taktanfang. KNOB 1 bis 4 stellen Tempo, Swing, Länge und Click ein. Tapes sichern sich von selbst, sobald es still ist. SAVE sichert sofort, dabei setzt der Ton kurz aus.</p>
+
+<h3>Zurücksetzen</h3>
+<p>SAVE gedrückt halten setzt erst den Klang zurück, nach gut zwei Sekunden das ganze Monster. Nach vier Sekunden sind alle Einstellungen auf Anfang und auf den Tapes 1 bis 4 wieder die Demos. Was dort lag, ist dann weg.</p>
+
+<h3>Effekte und Tonart</h3>
+<p>FX stellt für jedes Monster ECHO und SPACE (Hall) ein, dazu FILTER und PUMP für alles zusammen. PUMP drückt die Musik im Takt der Kick weg. KEYS stellt Grundton und Tonleiter ein.</p>
+
+<h3>MIDI und Anschlag</h3>
+<p>Drück ARP und dreh SELECT eins weiter: Auf der Seite MIDI stellst du Kanal, Bend, Modulationsrad und Pedal ein. Steht CHAN auf ALL, spielt Kanal 1 das gewählte Monster, Kanal 2 bis 9 spielen die acht einzeln. Noch eins weiter liegt die Seite PLAY. Dort stellt KNOB 3 (KEY VEL) ein, ob OM-2 darauf reagiert, wie fest du spielst.</p>
+<p>Am Computer erscheint OM-2 über USB als MIDI-Gerät und als Audio-Eingang, du kannst es also direkt aufnehmen.</p>
+
+<h2 id="om2-taste">Alle Tasten</h2>
+<table>
+<tr><th scope="row">PRESETS</th><td>Monster</td></tr>
+<tr><th scope="row">ALGORITHM</th><td>Klang des Monsters; im Pianoroll auf einer Note deren Wahrscheinlichkeit</td></tr>
+<tr><th scope="row">KNOB 1 bis 4</th><td>Klang formen; auf einer Seite deren vier Spalten</td></tr>
+<tr><th scope="row">SELECT</th><td>Tempo; auf einer Einstellungsseite die nächste Seite</td></tr>
+<tr><th scope="row">FX, SEL, ENV, LFO, GLO, ARP</th><td>Einstellungsseite öffnen, noch einmal drücken schließt sie. SEL öffnet KEYS</td></tr>
+<tr><th scope="row">SEQ</th><td>Pianoroll; halten: alle Spuren</td></tr>
+<tr><th scope="row">HOME</th><td>Zurück zum Monster; halten: Tapes</td></tr>
+<tr><th scope="row">PLAY</th><td>Start und Stopp</td></tr>
+<tr><th scope="row">REC</th><td>Aufnahme; 1,6 Sekunden halten: Spur löschen; 3,2 Sekunden und noch einmal REC: alles löschen</td></tr>
+<tr><th scope="row">SAVE</th><td>Tape sichern; halten: zurücksetzen</td></tr>
+<tr><th scope="row">EDIT</th><td>Reglerwerte dauerhaft anzeigen; im Pianoroll Note setzen oder löschen, halten öffnet die Werkzeuge</td></tr>
+<tr><th scope="row">OCT − und OCT +</th><td>Oktave; beide zusammen: Bilder pro Sekunde und Auslastung</td></tr>
+</table>
+
+<h2 id="om2-zur">Zurück zum Original</h2>
+<p>Du kannst jederzeit M-VAVEs Firmware wieder aufspielen. Tapes und Einstellungen von OM-2 können dabei verloren gehen.</p>
+<ol>
+<li>Lade M-VAVEs Datei herunter: <a href="https://yms-file-store.oss-cn-hongkong.aliyuncs.com/software/firmware/FM-1.fwsc">FM-1.fwsc</a></li>
+<li><label for="om2-stockfile">Wähle die heruntergeladene Datei aus:</label><br><input type="file" id="om2-stockfile" accept=".fwsc"></li>
+<li>Verbinde den FM-1 über USB und drück den Knopf. Der Fortschritt steht oben im Installer.</li>
+</ol>
+<p><button type="button" id="om2-stockgo" disabled>Originalfirmware installieren</button></p>
+<p id="om2-stockstatus" role="status"></p>
+
+<h2 id="om2-dl">Downloads und Lizenzen</h2>
+<ul>
+<li><a href="{{FW}}">Firmware OM-2 v0.071</a> (ZIP mit der .fwsc-Datei, 0,6 MB)</li>
+<li><a href="{{SRC}}">Quellcode OM-2 v0.071</a> (ZIP, 0,2 MB)</li>
+</ul>
+<p>Der Quellcode liegt auch auf <a href="https://github.com/ascorbin/om-2" target="_blank" rel="noopener">GitHub</a>.</p>
+<p class="small">OM-2 von Owi Mahn (MIT). Klang, Zeichnung und Bedienung sind neu geschrieben, die Monster sind nach Zeichnungen von Owi Mahn. Darunter arbeiten <a href="https://github.com/charlesvestal/fm1-base" target="_blank" rel="noopener">fm1-base</a> von Charles Vestal und <a href="https://github.com/hugelton/felucca-bsp" target="_blank" rel="noopener">felucca-bsp</a> von Leo Kuroshita, Hügelton Instruments (beide MPL-2.0). Die Startwerte des Bildschirms stammen aus <a href="https://github.com/jakehandy/h1" target="_blank" rel="noopener">h1</a> von Jake Handy (MIT). Die 32 Klänge von ORIG kommen überwiegend aus M-VAVEs <a href="https://github.com/m-vave/fm1_open" target="_blank" rel="noopener">fm1_open</a>, Hüllkurven und Algorithmen folgen msfa und Dexed (Apache-2.0). Der Installer auf dieser Seite ist eine deutsche Fassung des Installers aus fm1-base (MPL-2.0); sein Quelltext liegt im Quellcode. M-VAVE und FM-1 sind Marken ihrer Inhaber.</p>
+
+<dialog id="om2-confirm" aria-labelledby="om2-confirmh"><form method="dialog">
+<h3 id="om2-confirmh">Vor dem Installieren</h3>
+<p>Das Installieren kann löschen, was auf dem FM-1 gespeichert ist.</p>
+<p class="opt"><input type="checkbox" id="om2-bakok"><label for="om2-bakok">Ich habe meine Arbeit gesichert oder brauche nichts davon.</label></p>
+<p>Während des Schreibens zeigt der FM-1 UPDATING oder bleibt dunkel. Zieh das Kabel nicht ab und schalte ihn nicht aus, bis hier „Fertig“ steht.</p>
+<div class="row"><button type="submit" class="plain" value="cancel">Abbrechen</button><button type="submit" id="om2-confirmgo" value="go" disabled>Installieren</button></div>
+</form></dialog>
+</div>

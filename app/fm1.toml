@@ -1,0 +1,30 @@
+# OM-2's build settings for fm1-base's tools/build.py (../build.sh runs it; the keys are explained at its top)
+name = "om2"
+id_prefix = "FM-1_1514"        # OM-2's own package identity: dev builds FM-1_151400, releases FM-1_1514XXYYZZ
+usb_manufacturer = "OM-2"
+usb_product = "OM-2"
+o2 = ["../core/*.c"]           # sound and drawing: units of their own, built for speed
+o2_cflags = ["-DOM_DEVICE=1"]
+words = "words.tsv"
+ram_layout = "packed"          # the pool is big: two pictures of 115 KB each, the echo, the tapes
+vendored = ["hw/"]
+cpu2 = true                    # the second core takes half the voices; if it fails, the first does it all
+cpu2_fallback = true
+audio_aside = true              # a block that came too late is left out whole, never torn in the middle
+ble = false
+usb_host = false
+font_trim = true
+font_pack = true
+crash_history = true
+usb_audio_in = true            # a computer records OM-2 over the USB cable
+usb_audio_out = false
+usb_serial = true
+lcd_panel = true
+title = "OM-2"
+tagline = "Eight monsters that play house, acid and trance"
+# (repo, site, install and a screenshot come with the first public release: base/docs/FIRMWARE-JSON.md)
+licence = "MIT"
+credits = "OM-2 stands on fm1-base by Charles Vestal and felucca-bsp by Leo Kuroshita, Huegelton Instruments (both MPL-2.0). The panel's start-up values were taken from h1 by Jake Handy (MIT). The FM sounds: M-VAVE's factory bank (fm1_open, Apache-2.0); their envelopes and algorithms follow msfa and Dexed (Google Inc., Pascal Gauthier, Apache-2.0)."
+author = "Owi Mahn"
+description = "A groovebox: seven groups of sounds (drums, hats, bass and acid, chords, leads, voices, virtual analogue) and 32 six-operator FM sounds, hand-drawn monsters that move with the music, a pianoroll and eight tapes."
+tags = ["synth", "sequencer", "experimental"]
