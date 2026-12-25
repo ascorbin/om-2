@@ -13,6 +13,8 @@ the FM-1 as it plays, without samples.
 
 ![The eight monsters: BOOM, TSS, SUB, HAUS, SAW, VOX, VIRUS and ORIG](docs/img/monsters.webp)
 
+![The pages: tapes, pianoroll, global and MIDI](docs/img/pages.webp)
+
 | Group | What it plays |
 | --- | --- |
 | BOOM | drums, eight kits |
@@ -29,10 +31,12 @@ The controls are in [README.de.md](README.de.md) (German).
 ## Build
 
 Clone with `--recursive`. `./build.sh` builds the firmware with fm1-base's tools (JieLi's toolchain in `JIELI_TOOLCHAIN`, the
-AC79 SDK in `AC79_SDK`: see `base/README.md`), `./build.sh --host` the simulator, `sh port/web/build.sh` the browser version.
+AC79 SDK in `AC79_SDK`: see `base/README.md`), `./build.sh --host` the simulator, `sh port/web/build.sh` the browser version, `tools/build_rfm1.sh`
+the file for [RemoteFM1](https://github.com/Quixotic7/RemoteFM1FW) (`.rfm1`).
 
     cc -std=gnu99 -O2 core/*.c tests/ui.c -lm -o ui && ./ui
     cc -std=gnu99 -O2 core/*.c tests/cores.c -lm -o cores && ./cores
+    node tests/rfm1.mjs build/om2-0.072.rfm1
 
 ## Credits
 
