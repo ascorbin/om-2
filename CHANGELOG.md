@@ -1,5 +1,10 @@
 # Changelog (deutsch)
 
+## OM-2 0.072
+- Demotapes lassen sich löschen: bei den Tapes REC halten und dann antippen oder einfach drei Sekunden halten; vom Monster aus löscht ALL ein Demotape ganz. EDIT holt es zurück
+- Limiter mit Vorausschau: Akkorde mit vielen Tasten, etwa VOICE 5, bleiben sauber
+- LFO mit neuem Ziel LOWPASS (TO), für alle acht Gruppen, auch das Schlagzeug
+
 ## OM-2 0.071
 - Das Knirschen ab dem zweiten Ton ist behoben: Die Hälfte der Stimmen, die der zweite Prozessorkern rechnet, wurde bei jedem Block ein zweites Mal gerechnet, und jedes zweite Stück ging verloren
 - Karierte Hintergründe bei BOOM GARAGE, HAUS ORGAN und VOX CHOP durch Zacken und Kreuze ersetzt

@@ -1,8 +1,8 @@
 /* OM-2: what the firmware (app/), the simulator and the tests see of it. */
 #pragma once
 #include <stdint.h>
-#define OM2_VERSION "0.071"              /* three decimals: updaters compare the parts as whole numbers */
-#define OM2_SHOWN "V0.071"
+#define OM2_VERSION "0.072"              /* three decimals: updaters compare the parts as whole numbers */
+#define OM2_SHOWN "V0.072"
 
 enum { B_FX_, B_SEL_, B_ENV_, B_LFO_, B_EDIT_, B_GLO_, B_HOME_, B_SAVE_, B_ARP_, B_SEQ_, B_PLAY_, B_REC_, B_OCTDN_, B_OCTUP_, NBTN };
 enum { E_SELECT, E_ALGO, E_PRESET, E_K1, E_K2, E_K3, E_K4, NENC };

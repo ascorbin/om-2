@@ -93,7 +93,7 @@ static void group(int g)
 /* ---- the settings pages ---- */
 static const char *const NOTE[12] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
 static const char *const SCN[6] = {"CHROM", "MAJOR", "MINOR", "PENTA", "BLUES", "DORIAN"}, *const CHN[6] = {"OFF", "MIN", "MAJ", "MIN7", "MAJ7", "SUS4"};
-static const char *const SHN[4] = {"SINE", "TRI", "RAMP", "SQUARE"}, *const TON[5] = {"PITCH", "KNOB 1", "KNOB 2", "LEVEL", "PAN"};
+static const char *const SHN[4] = {"SINE", "TRI", "RAMP", "SQUARE"}, *const TON[6] = {"PITCH", "KNOB 1", "KNOB 2", "LEVEL", "PAN", "LOWPASS"};
 static const char *const MON[5] = {"OFF", "UP", "DOWN", "UP-DN", "RANDOM"}, *const RAN[4] = {"1/4", "1/8", "1/16", "1/32"};
 typedef struct { const char *n; const char *const *list; int lo, hi, off; } Par;
 static const char *const FXA[2] = {"EACH", "ALL"}, *const MXV[9] = {"100%", "90%", "80%", "70%", "60%", "50%", "40%", "30%", "20%"};
@@ -109,7 +109,7 @@ static const Par PG[8][4] = {
     {{"ECHO", 0, 0, 100, 0}, {"SPACE", 0, 0, 100, 0}, {"FILTER", 0, 0, 100, -50}, {"PUMP", 0, 0, 100, 0}},
     {{"ROOT", NOTE, 0, 11, 0}, {"SCALE", SCN, 0, 5, 0}, {"GLIDE", 0, 0, 100, 0}, {"CHORD", CHN, 0, 5, 0}},
     {{"ATTACK", 0, 0, 100, 0}, {"DECAY", 0, 0, 100, 0}, {"SUSTAIN", 0, 0, 100, 0}, {"RELEASE", 0, 0, 100, 0}},
-    {{"SHAPE", SHN, 0, 3, 0}, {"RATE", 0, 0, 100, 0}, {"DEPTH", 0, 0, 100, 0}, {"TO", TON, 0, 4, 0}},
+    {{"SHAPE", SHN, 0, 3, 0}, {"RATE", 0, 0, 100, 0}, {"DEPTH", 0, 0, 100, 0}, {"TO", TON, 0, 5, 0}},
     {{"TEMPO", 0, 60, 200, 0}, {"SWING", 0, 0, 100, 0}, {"TUNE", 0, 0, 100, -50}, {"BRIGHT", 0, 0, 100, 0}},
     {{"MODE", MON, 0, 4, 0}, {"RATE", RAN, 0, 3, 0}, {"RANGE", 0, 1, 3, 0}, {"GATE", 0, 0, 100, 0}},
     {{"CHAN", MCH, 0, 16, 0}, {"BEND", MBD, 0, 2, 0}, {"WHEEL", ONF, 0, 1, 0}, {"PEDAL", ONF, 0, 1, 0}},
@@ -681,11 +681,13 @@ static void put_tape(Tape *t, const Tape *s)          /* (the sound goes on read
 }
 static void tape_clear(void)
 {
-    if (!T->used && !T->nn) { om_toast("EMPTY"); return; }
-    spare = *T; spare_i = om_cur;
+    int i = page == TAPES ? tape_at : om_cur;          /* (the one the page shows, also while it waits for the bar) */
+    Tape *t = &om_tapes[i];
+    if (!t->used && !t->nn) { om_toast("EMPTY"); return; }
+    spare = *t; spare_i = i;
     tape_new(&fresh, 0);
-    put_tape(T, &fresh);
-    un_n = 0;
+    put_tape(t, &fresh);
+    if (i != om_cur) { gen[om_cur]--; gen[i]++; } else un_n = 0;
     om_toast("TAPE CLEARED");
 }
 
@@ -782,7 +784,7 @@ static void press(int k, int held)
         }
         grab = -1;
     } else if (page == TAPES) {
-        if (spare_i == om_cur) { put_tape(T, &spare); spare_i = -1; om_toast("BACK AGAIN"); }
+        if (spare_i >= 0 && spare_i == tape_at) { put_tape(&om_tapes[spare_i], &spare); if (spare_i != om_cur) { gen[om_cur]--; gen[spare_i]++; } spare_i = -1; om_toast("BACK AGAIN"); }
         else om_toast("REC HELD: CLEAR");
     } else if (page == TRACKS) {
         if (un_n && un_tape == om_cur) { undo(); om_toast("UNDO"); }
@@ -805,13 +807,14 @@ void om_input(uint32_t ms)
     if (sb.on) save_hold(now - sb.t);
     if (rb.on) rec_hold(now - rb.t);
     om_editing = 0;
-    if (ask && now - ask_ms > 3000u) ask = 0;
+    if (ask && now - ask_ms > 6000u) ask = 0;
 }
 /* SAVE and REC, as in OM-1. SAVE: a tap saves; held it goes back to how things came, a step further the longer: the sound
  * in hand (0.9 s), its group (2.2 s), the lot (4 s: every setting, and tapes 1 to 4 are the demos again; the other tapes' notes and MAX VOL stay). REC: down it records or stops; held it takes
  * that back, says so (0.7 s) and clears the group in hand (1.6 s); held on, REC once more clears all of the tape's notes.
  * With the tapes on the screen REC held clears the whole tape, and SAVE held brings its demo back; both ask first. */
 static uint8_t rec_was, play_was;
+static uint8_t rec_demo;                             /* the tape was a demo as REC went down */
 static void asking(int q) { ask = q; ask_ms = now; }
 static void name_toast(const char *a, const char *b) { char s[24]; int i; for (i = 0; i < 12 && a[i]; i++) s[i] = a[i]; str(s + i, b); om_toast(s); }
 static void reset_group(int g)
@@ -872,6 +875,7 @@ static void rec_btn(int dn)
     if (!dn) { rb.on = 0; return; }
     if (ask == ASK_NOTES || (ask == ASK_TAPE && page == TAPES)) {
         if (ask == ASK_TAPE) tape_clear();
+        else if (rec_demo) tape_clear();                 /* a demo goes as a whole, its settings with it */
         else { keep(); T->nn = 0; touched(); om_toast("ALL CLEARED"); }
         ask = 0; rb.on = 0; grab = -1;
         return;
@@ -880,7 +884,7 @@ static void rec_btn(int dn)
     rec_was = (uint8_t)rec; play_was = (uint8_t)eng_playing();
     rec = !rec;
     if (rec) { keep(); if (!play_was) eng_play(1); }
-    rb.on = 1; rb.did = 0; rb.t = now;
+    rb.on = 1; rb.did = 0; rb.t = now; rec_demo = (uint8_t)(T->used & 2);
 }
 static void rec_hold(uint32_t h)
 {
@@ -889,12 +893,13 @@ static void rec_hold(uint32_t h)
         int k, n = 0;
         rec = rec_was;                                 /* it was not meant */
         if (!play_was) { eng_play(0); rec = 0; }
-        if (page == TAPES) { rb.did = 9; asking(ASK_TAPE); tnum("TAP REC: CLEAR ", om_cur + 1, ""); return; }
+        if (page == TAPES) { rb.did = 9; asking(ASK_TAPE); tnum("TAP REC: CLEAR ", tape_at + 1, ""); toast_t = 5; return; }
         rb.did = 1; grab = -1;
         for (k = 0; k < T->nn; k++) n += (int)N_G(T->note[k]) == G;
         if (n) { keep(); for (k = T->nn - 1; k >= 0; k--) if ((int)N_G(T->note[k]) == G) note_del(k); }
         name_toast(GN[G], n ? " CLEARED" : " EMPTY");
-    } else if (rb.did == 1 && h > 3200u) { rb.did = 2; asking(ASK_NOTES); om_toast("TAP REC: CLEAR ALL"); }
+    } else if (rb.did == 9 && h > 3200u) { rb.did = 10; ask = 0; tape_clear();       /* held on: the same as the tap */
+    } else if (rb.did == 1 && h > 3200u) { rb.did = 2; asking(ASK_NOTES); om_toast("TAP REC: CLEAR ALL"); toast_t = 5; }
 }
 static void button(int b, int dn)
 {
@@ -1105,7 +1110,7 @@ int om_tape_load(int i, const void *p, uint32_t n)
         if (n < sizeof(Tape) - NMAX * 4u || n > sizeof(Tape)) return 0;
         for (k = 0; k < sizeof(Tape); k++) d[k] = k < n ? s[k] : 0;
     }
-    for (g = 0; g < NS; g++) for (j = 0; j < 4; j++) { t->k[g][j] = (uint8_t)imin(t->k[g][j], 100); t->env[g][j] = (uint8_t)imin(t->env[g][j], 100); t->lfo[g][j] = (uint8_t)imin(t->lfo[g][j], j == 0 ? 3 : j == 3 ? 4 : 100); }
+    for (g = 0; g < NS; g++) for (j = 0; j < 4; j++) { t->k[g][j] = (uint8_t)imin(t->k[g][j], 100); t->env[g][j] = (uint8_t)imin(t->env[g][j], 100); t->lfo[g][j] = (uint8_t)imin(t->lfo[g][j], j == 0 ? 3 : j == 3 ? 5 : 100); }
     /* whatever was in there, nothing past its range */
     for (g = 0; g < NG; g++) {
         t->snd[g] &= (uint8_t)(NSND(g) - 1); t->vol[g] = (uint8_t)imin(t->vol[g], 100); t->mute[g] = t->mute[g] != 0; t->echo[g] = (uint8_t)imin(t->echo[g], 100); t->space[g] = (uint8_t)imin(t->space[g], 100);

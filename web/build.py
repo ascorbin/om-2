@@ -9,7 +9,7 @@ open(out + ".js", "w").write(js)
 I = [("BOOM","Schlagzeug: Kick, Snare, Clap, Toms, Hats","TUNE, DECAY, PUNCH, DRIVE"),("TSS","Hats, Shaker, Ride, Congas, Glocke","TONE, DECAY, SPREAD, CRUSH"),("SUB","Bässe, von tief bis ACID","CUTOFF, WEIGHT, GLIDE, DIRT; ACID: CUTOFF, RESO, ENVMOD, DECAY"),("HAUS","Piano, Orgel und Akkorde","BRIGHT, LENGTH, CHORD, WIDTH"),("SAW","Trance- und Rave-Synths","CUTOFF, DETUNE, SYNC, WIDTH"),("VOX","Stimmen und Chöre","VOWEL, CHOP, PITCH, ROBOT"),("VIRUS","Flächen und Sequenzen im Stil virtuell-analoger Synths","CUTOFF, SPREAD, MORPH, SPACE"),("ORIG","32 FM-Klänge vom E-Piano bis zum Log Drum","BRIGHT, LENGTH, VIBE, CHORUS")]
 li = "".join(f'<li><span class="om2-pic" role="img" aria-label="Bild von {n}" style="background-image:url({url}om2-monster-071.webp);background-position:{(i%4)*33.3333:.4f}% {(i//4)*100}%"></span><b>{n}</b>{html.escape(d)}<span class="k">{k}</span></li>' for i,(n,d,k) in enumerate(I))
 p = open("page.html", encoding="utf-8").read()
-for k, v in {"INST": li, "FW": url+"om2-v0-071-firmware.zip", "SRC": url+"om2-v0-071-quellcode.zip", "VIDEO": url+"om2-v0-071.mp4", "POSTER": url+"om2-start-071.webp"}.items(): p = p.replace("{{%s}}" % k, v)
+for k, v in {"INST": li, "FW": url+"om2-v0-072-firmware.zip", "SRC": url+"om2-v0-072-quellcode.zip", "VIDEO": url+"om2-v0-072.mp4", "POSTER": url+"om2-start-071.webp"}.items(): p = p.replace("{{%s}}" % k, v)
 p = "\n".join(l for l in p.split("\n") if l.strip())
 # the script goes in as base64: WordPress rewrites & and < inside scripts. Its readable text is in the source ZIP (web/)
 b = base64.b64encode(js.encode()).decode()

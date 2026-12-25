@@ -1,4 +1,4 @@
-# OM-2 v0.071
+# OM-2 v0.072
 
 Firmware für den M-VAVE FM-1. Acht Gruppen: BOOM, TSS, SUB, HAUS, SAW, VOX und VIRUS mit je acht Klängen, ORIG mit 32 FM-Klängen. Handgezeichnete Monster, Pianoroll, acht Spuren, acht Tapes. Alle Klänge entstehen auf dem Gerät, ohne Samples.
 
@@ -6,7 +6,7 @@ Firmware für den M-VAVE FM-1. Acht Gruppen: BOOM, TSS, SUB, HAUS, SAW, VOX und 
 
 ## Installieren
 1. FM-1 per USB anschließen. Wer Songs in OM-1 hat, macht vorher eine Sicherung.
-2. Paket `om2-0.071.fwsc` einspielen, mit dem Browser-Installer oder mit `python3 base/tools/fm1_install.py om2-0.071.fwsc`.
+2. Paket `om2-0.072.fwsc` einspielen, mit dem Browser-Installer oder mit `python3 base/tools/fm1_install.py om2-0.072.fwsc`.
 3. Zurück zu OM-1: das OM-1-Paket genauso einspielen. OM-2 speichert an einem eigenen Platz und schreibt nicht in den Bereich der OM-1-Songs.
 
 ## Bedienung
@@ -22,7 +22,7 @@ Firmware für den M-VAVE FM-1. Acht Gruppen: BOOM, TSS, SUB, HAUS, SAW, VOX und 
 | PLAY-Seite | ARP drücken, SELECT zwei weiter: FX (EACH, ALL), MAX VOL, KEY VEL, TRANSP |
 | SEQ halten | Spuren: Mute, Solo, Lautstärke. EDIT holt eine gelöschte Spur zurück |
 | HOME halten | Tapes: weiße Tasten 1 bis 8, beim Spielen Wechsel am nächsten Takt. KNOB 1 bis 4: Tempo, Swing, Länge (1, 2, 4, 8 Takte), Click. EDIT holt ein gelöschtes Tape zurück |
-| REC | nimmt auf, was gespielt wird. 1,6 s halten löscht die Spur der gewählten Gruppe, 3,2 s halten und noch einmal REC alle Noten; bei den Tapes: halten und noch einmal REC löscht das Tape |
+| REC | nimmt auf, was gespielt wird. 1,6 s halten löscht die Spur der gewählten Gruppe, 3,2 s halten und noch einmal REC alle Noten; bei den Tapes: 1,6 s halten und noch einmal REC oder 3,2 s halten löscht das Tape, auch ein Demotape |
 | SAVE | sichert das Tape sofort (kurze Tonlücke). Sonst sichert OM-2 von selbst, sobald es still ist. Halten setzt zurück: 0,9 s den Klang, 2,2 s die Gruppe, 4 s alles, und die Tapes 1 bis 4 werden wieder zu den Demos (Tapes 5 bis 8 und MAX VOL bleiben). Bei den Tapes 1 bis 4: halten und noch einmal SAVE holt die Demo |
 | EDIT (Startbild) | hält die Reglerleiste fest |
 | OCT- und OCT+ zusammen | zeigt Bilder pro Sekunde, Auslastung und Zahl der Kerne |

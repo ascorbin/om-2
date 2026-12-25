@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><title>OM-2 v0.071 zum Spielen</title>
-<meta name="claude:search" content="Spielbare Fassung der Synthesizer-Firmware OM-2 v0.071 im Browser: Bildschirm mit handgezeichneten Monstern, sieben Drehregler, vierzehn Tasten, Klaviatur. Groovebox mit acht Klanggruppen, Pianoroll und acht Tapes.">
+<html lang="de"><head><meta charset="utf-8"><title>OM-2 v0.072 zum Spielen</title>
+<meta name="claude:search" content="Spielbare Fassung der Synthesizer-Firmware OM-2 v0.072 im Browser: Bildschirm mit handgezeichneten Monstern, sieben Drehregler, vierzehn Tasten, Klaviatur. Groovebox mit acht Klanggruppen, Pianoroll und acht Tapes.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;700&display=swap">
 <style>
@@ -25,7 +25,7 @@ canvas{width:100%;aspect-ratio:1;image-rendering:pixelated;display:block;border-
 ul{padding-left:18px;columns:2;column-gap:32px;margin:14px 0}li{break-inside:avoid;margin-bottom:4px}
 @media(max-width:640px){#dev{grid-template-columns:minmax(0,1fr);padding:10px}ul{columns:1}#ks{height:120px}#bt button{font-size:12px}}
 </style></head><body><main>
-<h1>OM-2 v0.071 zum Spielen</h1><p>Derselbe Code wie in der Firmware, nur im Browser. Klick auf den Bildschirm: Die Wolke blitzt, danach PLAY.</p>
+<h1>OM-2 v0.072 zum Spielen</h1><p>Derselbe Code wie in der Firmware, nur im Browser. Klick auf den Bildschirm: Die Wolke blitzt, danach PLAY.</p>
 <div id="dev"><div style="position:relative"><canvas id="lcd" width="240" height="240" aria-label="Bildschirm des OM-2"></canvas><button id="go">Ton einschalten</button></div>
 <div><div id="kn"></div><div id="bt"></div></div><div id="ks" aria-label="Klaviatur F3 bis G5"></div></div>
 <ul><li>Drehregler: hoch und runter ziehen, Mausrad oder Pfeiltasten</li><li>PRESETS wählt das Monster, ALGORITHM den Klang</li><li>ORIG (Gruppe 8): ALGORITHM blättert durch 32 Klänge</li><li>SEQ: Pianoroll. SEQ halten: alle acht Spuren</li><li>EDIT im Pianoroll setzt oder löscht eine Note, EDIT halten öffnet die Werkzeuge. ALGORITHM auf einer Note: wie wahrscheinlich sie kommt</li><li>HOME halten: die acht Tapes. KNOB 1 bis 4: Tempo, Swing, Länge, Click. 1 House, 2 Acid, 3 Trance, 4 Log Drums</li><li>MIDI- und PLAY-Seite: ARP drücken, dann SELECT weiterdrehen</li><li>REC nimmt auf. REC 1,6 Sekunden halten löscht die Gruppe, 3,2 Sekunden und noch einmal REC alles</li><li>SAVE sichert. Halten setzt zurück: Klang, dann Gruppe, nach 4 Sekunden alles samt der vier Demotapes. Bei den Tapes holt es die Demo zurück</li><li>Computertastatur: A bis Ä sind die weißen Tasten, W E R Z U O P Ü die schwarzen, Leertaste ist PLAY</li><li>Die Tapes bleiben in diesem Browser gespeichert</li></ul>

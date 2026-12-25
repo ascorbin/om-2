@@ -115,6 +115,19 @@ int main(void)
     /* a tape out and in */
     { const void *p = om_tape(1, &n, &g); memcpy(blob, p, n); a = om_tapes[1].nn; OK(om_tape_load(5, blob, n) && om_tapes[5].nn == a && !memcmp(blob, &om_tapes[5], n), "a tape out and in again"); OK(!om_tape_load(6, blob, 100), "too short: refused"); blob[0] ^= 1; OK(!om_tape_load(6, blob, n), "not a tape: refused"); }
     OK(om_tape_dirty(&a) >= 0, "changes wait to be saved"); tap(B_SAVE_); OK(om_tape_dirty(&a) == om_cur && a, "SAVE is urgent"); om_tape(om_cur, &n, &g); om_tape_saved(om_cur, g, 1); om_tape_dirty(&a); OK(!a, "saved");
+    /* a demo tape goes, three ways: REC held and tapped, REC held on, and from the monsters */
+    om_init(); go(4000); hold(B_HOME_); go(100);
+    holdt(B_REC_, 1750); OK(om_tapes[0].nn > 0, "a demo is asked for first"); go(4500); tap(B_REC_); OK(!om_tapes[0].nn && !om_tapes[0].used, "and goes, also some seconds later"); tap(B_EDIT_); OK(om_tapes[0].nn > 0 && om_tapes[0].used == 3, "EDIT brings the demo back");
+    keyt(2); OK(om_cur == 1, "tape 2"); holdt(B_REC_, 3400); OK(!om_tapes[1].nn && !om_tapes[1].used && om_tapes[0].nn > 0, "REC held on clears it at once"); go(200);
+    keyt(4); eng_play(1); go(300); keyt(6); if (om_cur != 3) { holdt(B_REC_, 3400); OK(!om_tapes[3].nn && om_tapes[2].nn > 0, "the one that waits for the bar"); } eng_play(0); go(300);
+    keyt(4); tap(B_HOME_); holdt(B_REC_, 3400); go(100); tap(B_REC_); OK(!om_tapes[2].nn && !om_tapes[2].used, "a demo cleared from its monster is gone as a whole");
+    { uint32_t n, g; static unsigned char b[sizeof(Tape)]; const void *p = om_tape(2, &n, &g); memcpy(b, p, n); om_init(); OK(om_tape_load(2, b, n) && !om_tapes[2].used && !om_tapes[2].nn, "and stays gone after a start"); }
+    go(4000);
+    /* the LFO's lowpass: every group darker with it, and none silent */
+    { int g, k, i; for (g = 0; g < NG; g++) { double e[2]; int c; for (c = 0; c < 2; c++) { float y = 0; om_init(); eng_play(0); T->echo[g] = T->space[g] = 0; T->lfo[SL(g, T->snd[g])][0] = 3; T->lfo[SL(g, T->snd[g])][1] = g == ORIG ? 80 : 0; T->lfo[SL(g, T->snd[g])][2] = c ? 100 : 0; T->lfo[SL(g, T->snd[g])][3] = 5; e[c] = 0; for (k = 0; k < 40; k++) om_render(lr, 256);
+        if (c && g < 2) for (k = 0; k < 1760; k++) om_render(lr, 256);
+        if (c) for (k = 0; k < 1; k++) ; eng_note(g, g < 2 ? 5 : 72, 110, 1); for (k = 0; k < (g < 2 ? 40 : 2600); k++) { om_render(lr, 256); if (g < 2 || (k > 1740 && k < 2500) || g == ORIG) for (i = 0; i < 256; i++) { float x = (float)lr[2 * i] / 8300000.0f, d = x - y; y = x; e[c] += d * d; } } eng_note(g, 72, 0, 0); }
+        if (e[0] > 1e-6) OK(e[1] < e[0] * 0.8, GN[g]); } }
     printf("%d ok, %d failed\n", n_ok, bad);
     /* mangling */
     srand(909);

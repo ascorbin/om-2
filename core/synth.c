@@ -19,10 +19,10 @@ typedef struct {
     int32_t pgate;
     int32_t gate;                                   /* frames until it is let go; -1 held by a key */
     uint32_t age, ph[7], ph2, ns, gr;
-    f32 pitch, to, amp, fenv, menv, lfo, t, s1[2], s2[2], s3[2], s4[2], fm[2][6], last[2], tail[2], gp, g1, ve, idx, c1;
+    f32 pitch, to, amp, fenv, menv, lfo, t, s1[2], s2[2], s3[2], s4[2], fm[2][6], last[2], tail[2], lp[2][2], gp, g1, ve, idx, c1;
 } Voice;
 static Voice vo[NV] OM_POOL;
-typedef struct { uint8_t on, start, hp, burst; int32_t n; uint32_t ph, ph2, mp[6], ns; f32 f, sw, ks, tl, kt, nl, kn, f2, g, k, met, clk, lev, pl, pr, drv, cr, s1, s2, hold, fd, soft, sz; int32_t hc; uint8_t fat; } DV;      /* fd: 1 to 0, a hit that a new one of its kind pushes out, from step fat on */
+typedef struct { uint8_t on, start, hp, burst; int32_t n; uint32_t ph, ph2, mp[6], ns; f32 f, sw, ks, tl, kt, nl, kn, f2, g, k, met, clk, lev, pl, pr, drv, cr, s1, s2, hold, fd, soft, sz, lp[2]; int32_t hc; uint8_t fat; } DV;      /* fd: 1 to 0, a hit that a new one of its kind pushes out, from step fat on */
 static DV dv[2][8], dg_[2][8] OM_POOL;
 
 /* ---- from the panel to the sound, and back ---- */
@@ -110,7 +110,7 @@ static void drum(int g, int l, int v, int at)
     f32 a = (f32)kn[0] / 100, b = (f32)kn[1] / 100, c = (f32)kn[2] / 100, e = (f32)kn[3] / 100, ve = (f32)v / 127, tune, dec, pan, vq = 0.3f + 0.7f * ve * ve;
     int i;
     if (x->on) { dg_[g][l & 7] = *x; dg_[g][l & 7].fd = 1; dg_[g][l & 7].fat = (uint8_t)at; }      /* the old one fades under the new one, never cut */
-    x->fd = 0;
+    x->fd = 0; x->lp[0] = x->lp[1] = 0;
     x->start = (uint8_t)at;
     tune = exp2x((a - 0.5f) * 2.0f + ((f32)T->tune - 50) / 600.0f) * k->pitch;
     dec = exp2x((b - 0.5f) * 3.6f) * k->dec;
@@ -146,7 +146,7 @@ FN f32 sin32(uint32_t p)                 /* a sine near enough: 0.1 % */
 
 /* ---- buffers: one set a core ---- */
 static f32 bl[2][256], br[2][256], be[2][256], bs[2][256];
-static f32 ta[2][CS], tb[2][CS], tn_[2][CS];
+static f32 ta[2][CS], tb[2][CS];
 static int32_t sa_[2][CS], sb_[2][CS];
 static f32 ob[2][256];                              /* ORIG, before its chorus */
 static DxCtl oc[MAXC];
@@ -156,20 +156,32 @@ static f32 gv[NG][MAXC + 1];                        /* a group's volume and the 
 static f32 pos_at[MAXC];                            /* the clock, in steps, for gates */
 static int nc;
 
+/* the LFO's own lowpass (TO: LOWPASS), the same for every group: open at the top of its wave, closing by up to seven octaves
+ * as deep as DEPTH is. shut: 0..1 */
+static f32 dshut[2][MAXC], dl_ph[2];                /* the drums have one LFO a group, running on */
+static uint8_t dl_on[2];
+OM_HOT static void lowpass(f32 *o, f32 *s, f32 shut)
+{
+    f32 g = tanx(PI * clampf(14000.0f * exp2x(shut * -6.8f), 60, 14000) / FS), r = g + 1.1f, a = g / (1 + g * r), s1 = s[0], s2 = s[1], q, v;
+    int i;
+    for (i = 0; i < CS; i++) { q = (o[i] - s2 - s1 * r) * a; v = s1 + q; s1 = v + q; q = v * g; o[i] = s2 + q; s2 += q + q; }
+    if (!(absf(s1) + absf(s2) < 1e6f)) s1 = s2 = 0;
+    s[0] = s1; s[1] = s2;
+}
 /* the six squares of the metal, once a block for all the hats and cymbals of a core */
-static f32 mb_[2][256] OM_POOL;
+static int8_t mb_[2][256] OM_POOL;                   /* (how many of the six are down) */
 static uint8_t mb_ok[2];
 static uint32_t mb_ph[2][6];
-OM_HOT static const f32 *metal(int core, int c)
+OM_HOT static const int8_t *metal(int core, int c)
 {
-    f32 *o = mb_[core];
+    int8_t *o = mb_[core];
     int k, i;
     if (!mb_ok[core]) {
         static const uint32_t ST[6] = {32392262u, 48028189u, 58315023u, 82471209u, 85200802u, 126223410u};      /* 332.6 to 1296 Hz */
         for (i = 0; i < nc * CS; i++) {
             int n = 0;
             for (k = 0; k < 6; k++) n += (int)((mb_ph[core][k] += ST[k]) >> 31);
-            o[i] = 2.4f - 0.8f * (f32)n;
+            o[i] = (int8_t)n;
         }
         mb_ok[core] = 1;
     }
@@ -178,7 +190,7 @@ OM_HOT static const f32 *metal(int core, int c)
 OM_HOT static void drum_run(DV *x, int core, int g, int kick)
 {
     int c, i, n0 = x->start;
-    f32 cr = x->cr, *O = ta[core], *N = tn_[core];
+    f32 cr = x->cr, *O = ta[core], *N = tb[core];
     int hold = cr > 0.02f ? 1 + (int)(cr * cr * 14.0f) : 1;
     f32 q = cr > 0.2f ? exp2x(9.0f - cr * 6.0f) : 0.0f, iq = q > 0 ? 1.0f / q : 0.0f;
     f32 a1 = 1.0f / (1.0f + x->g * (x->g + x->k));
@@ -204,7 +216,7 @@ OM_HOT static void drum_run(DV *x, int core, int g, int kick)
             else {
                 f32 z = (x->met > 0 ? 1.0f - x->met : 1.0f) * (1.0f / 2147483648.0f);
                 for (i = 0; i < CS; i++) N[i] = (f32)(int32_t)rng(&s_) * z;
-                if (x->met > 0) { const f32 *M = metal(core, c); z = x->met * 1.3f; for (i = 0; i < CS; i++) N[i] += M[i] * z; }
+                if (x->met > 0) { const int8_t *M = metal(core, c); f32 y; z = x->met * 1.3f; y = 2.4f * z; z *= 0.8f; for (i = 0; i < CS; i++) N[i] += y - (f32)M[i] * z; }
                 x->ns = s_;
             }
             { f32 z = x->sz, a = x->soft, up = 1.0f + (1.0f - a) * 0.5f; for (i = 0; i < CS; i++) { z += (N[i] - z) * a; N[i] = z * up; } x->sz = z; }
@@ -225,6 +237,7 @@ OM_HOT static void drum_run(DV *x, int core, int g, int kick)
         {
             f32 di = x->drv > 0.01f ? 1.0f + x->drv : 0.9f, dq = x->drv > 0.01f ? 1.0f + 0.12f * x->drv : 1.1f, pl = x->pl, pr = x->pr;
             vl *= dq; dl *= dq;
+            if (dl_on[g]) lowpass(O, x->lp, dshut[g][c]);
             if (x->fd > 0 && c >= x->fat) { for (i = 0; i < CS; i++) { O[i] *= x->fd; x->fd = maxf(0, x->fd - 1.0f / 192.0f); } if (x->fd <= 0) x->on = 0; }
             for (i = 0; i < CS; i++) { f32 o; vl += dl; o = sclip(O[i] * di) * vl; O[i] = o; L[i] += o * pl; R[i] += o * pr; }
             if (e > 0) for (i = 0; i < CS; i++) E[i] += O[i] * e;
@@ -302,7 +315,7 @@ static void start(int g, int key, int n, int v, int32_t gate, int live, int at)
     x->pitch = (T->glide[g] > 0 || (e == 2 && GK[g][0][2] > 0.02f)) && lastp[g] > 0 ? lastp[g] : x->to;
     lastp[g] = x->to;
     x->amp = 0; x->fenv = 1; x->menv = 1; x->t = 0; x->gp = 0; x->lfo = 0; x->g1 = 0; x->ve = (f32)v / 127; x->idx = -1; x->c1 = -1;
-    for (i = 0; i < 2; i++) { int j; x->s1[i] = x->s2[i] = x->s3[i] = x->s4[i] = 0; for (j = 0; j < 6; j++) x->fm[i][j] = 0; }
+    for (i = 0; i < 2; i++) { int j; x->s1[i] = x->s2[i] = x->s3[i] = x->s4[i] = x->lp[i][0] = x->lp[i][1] = 0; for (j = 0; j < 6; j++) x->fm[i][j] = 0; }
     if (!x->ns) x->ns = 0xACE1u + (uint32_t)b * 104729u;
     for (i = 0; i < 7; i++) x->ph[i] = p->osc == O_FM || p->osc == O_ORG || p->n == 1 ? 0 : rng(&x->ns);
     x->ph2 = 0; x->gr = 0;
@@ -386,6 +399,7 @@ OM_HOT static void orig_run(Voice *x, int core, f32 kA, f32 kD, f32 sus, f32 kR)
         if (!dx_run((int)(x - vo), 440 * exp2x((clampf(x->pitch + pit + pit0 + ((f32)T->tune - 50) * 0.02f, 0, 132) - 69) * (1.0f / 12.0f)), x->stage >= 2, &q, A) || (x->stage >= 2 && x->amp < 0.0016f)) { x->on = 0; g1 = 0; }
         pg = gv[ORIG][c]; pd = (gv[ORIG][c + 1] - pg) / CS; dg = (g1 - g0) / CS;
         vl = dx_gain(x->snd) * 0.62f;
+        if (LF[3] == 5 && dep > 0.005f) lowpass(A, x->lp[0], 0.5f * (dep - lv));
         {
             f32 pan = LF[3] == 4 ? lv : 0, pl = vl * (1 - maxf(pan, 0)), pr = vl * (1 + minf(pan, 0)), l = 0, r = 0, ech = echog[ORIG] * vl, rev = spaceg[ORIG] * vl;
             f32 *L = bl[core] + c * CS, *R = br[core] + c * CS, *EE = be[core] + c * CS, *S = bs[core] + c * CS, *O = ob[core] + c * CS;
@@ -456,7 +470,7 @@ OM_HOT static void voice_run(Voice *x, int core)
         else if (LF[3] == 1) k0 = sat(k0 + lv * 0.5f);
         else if (LF[3] == 2) k1 = sat(k1 + lv * 0.5f);
         else if (LF[3] == 3) lev = 1 - dep * 0.5f + lv * 0.5f;
-        else pan = lv;
+        else if (LF[3] == 4) pan = lv;
         /* pitch */
         {
             f32 gl = (f32)T->glide[u] * 0.01f, tau;
@@ -628,6 +642,7 @@ OM_HOT static void voice_run(Voice *x, int core)
                 x->s1[j] = s1; x->s2[j] = s2; x->s3[j] = s3; x->s4[j] = s4;
             }
         }
+        if (LF[3] == 5 && dep > 0.005f) { lowpass(A, x->lp[0], 0.5f * (dep - lv)); if (wide) lowpass(B, x->lp[1], 0.5f * (dep - lv)); }
         /* drive, place, level */
         {
             f32 pg = gv[u][c], pd = (gv[u][c + 1] - pg) / CS, vl = 0.62f, d = 1 + drv, dn = (1 + 0.1f * drv) / (0.6f + 0.4f * d), dg = (g1 - g0) / CS, a = g0;
@@ -728,6 +743,16 @@ static void prepare(void)
         const uint8_t *k = T->k[SL(g, T->snd[g] & (NSND(g) - 1))];
         for (i = 0; i < 4; i++) for (c = 0; c < nc; c++) { gks[g][i] += ((f32)k[i] * 0.01f - gks[g][i]) * 0.09f; GK[g][c][i] = gks[g][i]; }
     }
+    for (g = 0; g < 2; g++) {
+        const uint8_t *q = T->lfo[SL(g, T->snd[g] & 7)];
+        f32 d = (f32)q[2] * 0.01f, u, w;
+        dl_on[g] = q[3] == 5 && d > 0.005f;
+        if (dl_on[g]) for (c = 0; c < nc; c++) {
+            u = dl_ph[g] = fr(dl_ph[g] + TSTEP * 0.05f * exp2x((f32)q[1] * 0.09f));
+            w = q[0] == 0 ? sint(u) : q[0] == 1 ? 1 - 4 * absf(fr(u + 0.75f) - 0.5f) : q[0] == 2 ? 1 - 2 * u : u < 0.5f ? 1.0f : -1.0f;
+            dshut[g][c] = 0.5f * d * (1 - w);
+        }
+    }
     for (c = 0; c < nc; c++) dx_ctl(&oc[c], T->snd[ORIG], GK[ORIG][c]);
     bendn += (eng_bend - bendn) * 0.5f; whl += (eng_wheel - whl) * 0.3f;
     for (c = 0; c < nc; c++) { vib_ph = fr(vib_ph + 5.6f * TSTEP); vibr[c] = sint(vib_ph); }
@@ -806,6 +831,9 @@ static int16_t s16(f32 x) { return (int16_t)(x > 32000.0f ? 32000.0f : x < -3200
 static f32 fs1[2], fs2[2], fpos = 0.5f, lim = 1;
 static volatile f32 loud, cap = 1;
 static f32 capn = 1;
+#define LDN (3 * CS)
+static f32 ldl[2][LDN], lneed[4] = {1, 1, 1, 1};
+static int ldn, lheld;
 void eng_cap(f32 v) { cap = v * v; }
 
 static int (*c_run)(void (*fn)(uint32_t), uint32_t);
@@ -928,24 +956,29 @@ void om_render(int32_t *lr, uint32_t n)
             fs1[j] = s1; fs2[j] = s2;
         }
     } else fs1[0] = fs1[1] = fs2[0] = fs2[1] = 0;
-    /* the limiter looks one step ahead (the step is there already), then rounds off what is left */
+    /* the limiter: what comes out is 2.2 ms old, so it sees a peak coming and is down in time by an even slope; it stays
+     * down for a while and lets go slowly. A held chord gets one steady gain and no edges */
     for (k = 0; k < nc; k++) {
-        f32 g, d;
+        f32 g, d, *l = L + k * CS, *r = R + k * CS;
         pk = 0;
-        for (i = k * CS; i < (k + 1) * CS; i++) { L[i] *= 0.5f; R[i] *= 0.5f; pk = maxf(pk, maxf(absf(L[i]), absf(R[i]))); }
-        if (!(pk < 1e6f)) { for (i = k * CS; i < (k + 1) * CS; i++) L[i] = R[i] = 0; pk = 0; for (i = 0; i < NV; i++) vo[i].on = 0; }
-        g = pk * lim > 0.84f ? 0.84f / pk : minf(1, lim + (1 - lim) * 0.006f);
-        g = minf(g, pk > 0.84f ? 0.84f / pk : 1);
+        for (i = 0; i < CS; i++) { l[i] *= 0.5f; r[i] *= 0.5f; pk = maxf(pk, maxf(absf(l[i]), absf(r[i]))); }
+        if (!(pk < 1e6f)) { for (i = 0; i < CS; i++) l[i] = r[i] = 0; pk = 0; for (i = 0; i < NV; i++) vo[i].on = 0; }
+        lneed[0] = lneed[1]; lneed[1] = lneed[2]; lneed[2] = lneed[3]; lneed[3] = pk > 0.8f ? 0.8f / pk : 1.0f;
+        g = lheld ? lim : lim + (1 - lim) * 0.0025f;
+        if (lheld) lheld--;
+        for (j = 1; j < 4; j++) { f32 q = lim + (lneed[j] - lim) / (f32)j; if (lneed[j] < g) { lheld = 60; g = minf(g, q); } }
+        g = minf(g, lneed[0]);
         d = (g - lim) / CS;
-        for (i = k * CS; i < (k + 1) * CS; i++) {
-            f32 a, b;
-            lim += d;
-            a = L[i] * lim; b = R[i] * lim;
-            if (absf(a) > 0.8f) a = (a > 0 ? 1.0f : -1.0f) * (0.8f + 0.19f * clip((absf(a) - 0.8f) * 4.0f));
-            if (absf(b) > 0.8f) b = (b > 0 ? 1.0f : -1.0f) * (0.8f + 0.19f * clip((absf(b) - 0.8f) * 4.0f));
+        for (i = 0; i < CS; i++) {
+            f32 a = ldl[0][ldn + i], b = ldl[1][ldn + i];
+            ldl[0][ldn + i] = l[i]; ldl[1][ldn + i] = r[i];
+            lim += d; a *= lim; b *= lim;
+            if (absf(a) > 0.82f) a = (a > 0 ? 1.0f : -1.0f) * (0.82f + 0.17f * clip((absf(a) - 0.82f) * 4.0f));      /* (never needed, but never wrong) */
+            if (absf(b) > 0.82f) b = (b > 0 ? 1.0f : -1.0f) * (0.82f + 0.17f * clip((absf(b) - 0.82f) * 4.0f));
             capn += (cap - capn) * 0.002f;
-            lr[2 * i] = (int32_t)(a * capn * 8300000.0f); lr[2 * i + 1] = (int32_t)(b * capn * 8300000.0f);
+            lr[2 * (k * CS + i)] = (int32_t)(a * capn * 8300000.0f); lr[2 * (k * CS + i) + 1] = (int32_t)(b * capn * 8300000.0f);
         }
+        ldn = ldn + CS < LDN ? ldn + CS : 0;
         lim = g;
         loud = maxf(pk, loud * 0.98f);
     }
@@ -963,13 +996,14 @@ void eng_init(void)
     for (i = 0; i < (int)sizeof dg_; i++) z[i] = 0;
     dx_init();
     for (i = 0; i < 6; i++) mb_ph[0][i] = mb_ph[1][i] = 0;
+    dl_ph[0] = dl_ph[1] = 0;
     cho_ph = vib_ph = 0; cho_w = 0; bendn = whl = 0;
     for (i = 0; i < CHO_N; i++) cho[i] = 0;
     for (i = 0; i < EN; i++) eb[i] = 0;
     for (i = 0; i < RSUM; i++) rb[i] = 0;
     for (i = 0; i < RL; i++) { rp[i] = 0; rlp[i] = 0; }
     for (j = 0; j < 2; j++) for (i = 0; i < 512; i++) ap[j][i] = 0;
-    pos = freec = pump_e = pump_s = 0; playing = 0; want_play = want_tape = -1; want_off = 0; qi_r = qi_w; qo_r = qo_w; arp.g = -1; arp.n = 0; ages = 0; lim = 1; loud = 0; pos_shown = 0;
+    pos = freec = pump_e = pump_s = 0; playing = 0; want_play = want_tape = -1; want_off = 0; qi_r = qi_w; qo_r = qo_w; arp.g = -1; arp.n = 0; ages = 0; lim = 1; loud = 0; ldn = lheld = 0; for (i = 0; i < LDN; i++) ldl[0][i] = ldl[1][i] = 0; for (i = 0; i < 4; i++) lneed[i] = 1; pos_shown = 0;
     for (i = 0; i < NG; i++) { lastp[i] = 0; volg[i] = 0; for (j = 0; j < 4; j++) gks[i][j] = (f32)T->k[SL(i, T->snd[i] & (NSND(i) - 1))][j] * 0.01f; }
     for (i = 0; i < 4; i++) skip[i] = 0;
 }
