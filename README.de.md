@@ -2,7 +2,7 @@
 
 Firmware für den M-VAVE FM-1. Acht Gruppen: BOOM, TSS, SUB, HAUS, SAW, VOX und VIRUS mit je acht Klängen, ORIG mit 32 FM-Klängen. Handgezeichnete Monster, Pianoroll, acht Spuren, acht Tapes. Alle Klänge entstehen auf dem Gerät, ohne Samples.
 
-**Stand:** frühe Testversion. Auf einem FM-1 von der Originalfirmware V15 aus installiert.
+**Stand:** frühe Version. Auf einem echten FM-1 von der Originalfirmware V15 und von OM-1 aus installiert, und wieder zurück zu OM-1.
 
 ## Installieren
 1. FM-1 per USB anschließen. Wer Songs in OM-1 hat, macht vorher eine Sicherung.

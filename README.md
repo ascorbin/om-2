@@ -5,8 +5,7 @@ with the music. 88 sounds, a pianoroll with probability, eight tracks and eight 
 the FM-1 as it plays, without samples.
 
 - **Install and manual (German):** [owimahn.de/om-2](https://owimahn.de/om-2/), in Chrome or Edge
-- **Status: an early test version.** On a real FM-1 it has been installed from M-VAVE's V15 so far. Installing it from another
-  custom firmware, and going back from OM-2, is not tested yet.
+- **Status: an early version.** Tested on a real FM-1: installed from M-VAVE's V15 and from OM-1, and left again for OM-1.
 - **Back up first.** OM-2 can't read other firmwares' projects, presets or samples, and installing it may erase them.
 - Community firmware with no warranty. It has nothing to do with M-VAVE.
 
